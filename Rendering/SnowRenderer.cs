@@ -247,14 +247,23 @@ public sealed class SnowRenderer : IDisposable
 
         if (snapshot.Train is SnowplowSnapshot train)
         {
-            float tx = train.PlowX + offsetX;
-            float ty = train.TopY + offsetY;
-            float cullMarginX = 180f
-                + (train.ShowSantaWagon ? 95f : 0f)
-                + (train.ShowTreeWagon ? 85f : 0f);
-            if (tx > -cullMarginX && tx < monitorBounds.Width + cullMarginX && ty > -90f && ty < monitorBounds.Height + 90f)
+            bool belongsToMonitor = train.TrackEndX <= train.TrackStartX ||
+                ((train.TrackStartX + train.TrackEndX) * 0.5f >= monitorBounds.Left &&
+                 (train.TrackStartX + train.TrackEndX) * 0.5f < monitorBounds.Right &&
+                 train.TopY >= monitorBounds.Top &&
+                 train.TopY <= monitorBounds.Bottom);
+
+            if (belongsToMonitor)
             {
-                DrawSnowplowTrain(canvas, tx, ty, train);
+                float tx = train.PlowX + offsetX;
+                float ty = train.TopY + offsetY;
+                float cullMarginX = 180f
+                    + (train.ShowSantaWagon ? 95f : 0f)
+                    + (train.ShowTreeWagon ? 85f : 0f);
+                if (tx > -cullMarginX && tx < monitorBounds.Width + cullMarginX && ty > -90f && ty < monitorBounds.Height + 90f)
+                {
+                    DrawSnowplowTrain(canvas, tx, ty, train);
+                }
             }
         }
 

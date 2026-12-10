@@ -188,6 +188,8 @@ public sealed class SnowplowTrain
 
     public bool Active;
     public IntPtr TargetHwnd;
+    public int TrackStartX;
+    public int TrackEndX;
     public float PlowX;
     public float TopY;
     public int Direction; // +1 = left->right, -1 = right->left
@@ -1475,7 +1477,9 @@ public sealed class SnowSimulation
                     _train.WheelAngle,
                     _train.ShowSantaWagon,
                     _train.ShowTreeWagon,
-                    _time)
+                    _time,
+                    _train.TrackStartX,
+                    _train.TrackEndX)
                 : null;
 
             var drifts = new List<DriftSnapshot>(_surfaceList.Count);
@@ -1930,6 +1934,8 @@ public sealed class SnowSimulation
         float trainLength = _train.CurrentTotalLength;
 
         _train.TopY = taskbar.TopY;
+        _train.TrackStartX = taskbar.StartX;
+        _train.TrackEndX = taskbar.EndX;
         float prevPlowX = _train.PlowX;
         float travelDist = _train.Direction > 0
             ? (_train.PlowX - (taskbar.StartX - 18f))
@@ -2064,6 +2070,8 @@ public sealed class SnowSimulation
         int dir = _rng.Next(2) == 0 ? 1 : -1;
         _train.Active = true;
         _train.TargetHwnd = bestTaskbar.Hwnd;
+        _train.TrackStartX = bestTaskbar.StartX;
+        _train.TrackEndX = bestTaskbar.EndX;
         _train.Direction = dir;
         _train.TopY = bestTaskbar.TopY;
         _train.Speed = 135f + _rng.NextSingle() * 20f;
@@ -3492,7 +3500,9 @@ public readonly record struct SnowplowSnapshot(
     float WheelAngle,
     bool ShowSantaWagon,
     bool ShowTreeWagon,
-    float Time);
+    float Time,
+    int TrackStartX = 0,
+    int TrackEndX = 0);
 
 public readonly record struct DriftSnapshot(
     int StartX,
