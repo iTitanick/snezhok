@@ -55,6 +55,10 @@ public sealed class SmokePuff
     public float Radius;
     public float Life;
     public float MaxLife;
+    public float Phase;
+    public int TrackStartX;
+    public int TrackEndX;
+    public float TrackTopY;
 }
 
 public enum SnowballState
@@ -1402,8 +1406,18 @@ public sealed class SnowSimulation
             {
                 SmokePuff sp = _smoke[i];
                 float lifeRatio = Math.Clamp(sp.Life / sp.MaxLife, 0f, 1f);
-                byte alpha = (byte)(155f * lifeRatio);
-                smoke[i] = new SmokePuffSnapshot(sp.X, sp.Y, sp.Radius, alpha);
+                float fade = MathF.Pow(lifeRatio, 1.35f);
+                byte alpha = (byte)(170f * fade);
+                smoke[i] = new SmokePuffSnapshot(
+                    sp.X,
+                    sp.Y,
+                    sp.Radius,
+                    alpha,
+                    lifeRatio,
+                    sp.Phase,
+                    sp.TrackStartX,
+                    sp.TrackEndX,
+                    sp.TrackTopY);
             }
 
             var snowballs = new SnowballSnapshot[_snowballs.Count];
@@ -2001,21 +2015,27 @@ public sealed class SnowSimulation
         _train.SmokeTimer -= dt;
         if (_train.SmokeTimer <= 0f)
         {
-            _train.SmokeTimer = 0.095f + _rng.NextSingle() * 0.045f;
-            if (_smoke.Count < 80)
+            _train.SmokeTimer = 0.055f + _rng.NextSingle() * 0.035f;
+            float chimneyX = _train.PlowX - _train.Direction * 25.5f;
+            if (_smoke.Count < 110 &&
+                chimneyX >= taskbar.StartX - 8f &&
+                chimneyX <= taskbar.EndX + 8f)
             {
-                float chimneyX = _train.PlowX - _train.Direction * 25.5f;
                 float chimneyY = _train.TopY - 47f;
-                float maxLife = 0.9f + _rng.NextSingle() * 0.6f;
+                float maxLife = 1.05f + _rng.NextSingle() * 0.65f;
                 _smoke.Add(new SmokePuff
                 {
-                    X = chimneyX + (_rng.NextSingle() - 0.5f) * 3f,
+                    X = chimneyX + (_rng.NextSingle() - 0.5f) * 2.5f,
                     Y = chimneyY,
-                    Vx = -_train.Direction * (18f + _rng.NextSingle() * 18f),
-                    Vy = -(26f + _rng.NextSingle() * 18f),
-                    Radius = 3.2f + _rng.NextSingle() * 2.2f,
+                    Vx = -_train.Direction * (14f + _rng.NextSingle() * 14f),
+                    Vy = -(32f + _rng.NextSingle() * 16f),
+                    Radius = 2.8f + _rng.NextSingle() * 1.6f,
                     Life = maxLife,
-                    MaxLife = maxLife
+                    MaxLife = maxLife,
+                    Phase = _rng.NextSingle() * MathF.Tau,
+                    TrackStartX = taskbar.StartX,
+                    TrackEndX = taskbar.EndX,
+                    TrackTopY = taskbar.TopY
                 });
             }
         }
@@ -2089,9 +2109,12 @@ public sealed class SnowSimulation
         for (int i = _smoke.Count - 1; i >= 0; i--)
         {
             SmokePuff p = _smoke[i];
-            p.X += (p.Vx + windX * 0.35f) * dt;
+            float swirl = MathF.Sin(_time * 3.2f + p.Phase) * 10f;
+            p.Vx *= MathF.Exp(-1.4f * dt);
+            p.Vy *= MathF.Exp(-0.45f * dt);
+            p.X += (p.Vx + windX * 0.35f + swirl) * dt;
             p.Y += p.Vy * dt;
-            p.Radius += 6.5f * dt;
+            p.Radius += 9.5f * dt;
             p.Life -= dt;
 
             if (p.Life <= 0f)
@@ -3458,7 +3481,16 @@ public readonly record struct CrumbleSnapshot(float X, float Y, float Radius, by
 
 public readonly record struct GlintSnapshot(float X, float Y, float MaxSize, float Progress);
 
-public readonly record struct SmokePuffSnapshot(float X, float Y, float Radius, byte Alpha);
+public readonly record struct SmokePuffSnapshot(
+    float X,
+    float Y,
+    float Radius,
+    byte Alpha,
+    float LifeRatio = 1f,
+    float Phase = 0f,
+    int TrackStartX = 0,
+    int TrackEndX = 0,
+    float TrackTopY = 0f);
 
 public readonly record struct SnowballSnapshot(
     float X,

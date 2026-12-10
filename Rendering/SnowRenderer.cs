@@ -236,13 +236,41 @@ public sealed class SnowRenderer : IDisposable
             if (sp.Alpha < 4)
                 continue;
 
+            if (sp.TrackEndX > sp.TrackStartX)
+            {
+                float midX = (sp.TrackStartX + sp.TrackEndX) * 0.5f;
+                if (midX < monitorBounds.Left || midX >= monitorBounds.Right ||
+                    sp.TrackTopY < monitorBounds.Top || sp.TrackTopY > monitorBounds.Bottom)
+                {
+                    continue;
+                }
+            }
+
             float x = sp.X + offsetX;
             float y = sp.Y + offsetY;
-            if (x < -30f || x > monitorBounds.Width + 30f || y < -30f || y > monitorBounds.Height + 30f)
+            float r = sp.Radius;
+            if (x < -r * 2f || x > monitorBounds.Width + r * 2f || y < -r * 2f || y > monitorBounds.Height + r * 2f)
                 continue;
 
-            _smokePaint.Color = new SKColor(238, 245, 255, sp.Alpha);
-            canvas.DrawCircle(x, y, sp.Radius, _smokePaint);
+            // Fresh steam near chimney has a subtle warm firebox tint, cooling to snowy white as it rises.
+            float warmMix = Math.Clamp((sp.LifeRatio - 0.65f) / 0.35f, 0f, 1f);
+            byte cr = (byte)(236 + 19 * warmMix);
+            byte cg = (byte)(244 - 4 * warmMix);
+            byte cb = (byte)(255 - 28 * warmMix);
+
+            // Outer soft mist halo
+            _smokePaint.Color = new SKColor(cr, cg, cb, (byte)(sp.Alpha * 0.24f));
+            canvas.DrawCircle(x, y, r * 1.45f, _smokePaint);
+
+            // Main fluffy cloud body (slightly offset by puff phase)
+            float dx = MathF.Cos(sp.Phase) * (r * 0.22f);
+            float dy = MathF.Sin(sp.Phase) * (r * 0.16f);
+            _smokePaint.Color = new SKColor(cr, cg, cb, (byte)(sp.Alpha * 0.45f));
+            canvas.DrawCircle(x + dx, y + dy, r, _smokePaint);
+
+            // Inner bright steam highlight
+            _smokePaint.Color = new SKColor(255, 255, 255, (byte)(sp.Alpha * 0.42f));
+            canvas.DrawCircle(x - r * 0.20f, y - r * 0.22f, r * 0.56f, _smokePaint);
         }
 
         if (snapshot.Train is SnowplowSnapshot train)
