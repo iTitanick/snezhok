@@ -1931,8 +1931,14 @@ public sealed class SnowSimulation
 
         _train.TopY = taskbar.TopY;
         float prevPlowX = _train.PlowX;
-        _train.PlowX += _train.Direction * _train.Speed * dt;
-        _train.WheelAngle = (_train.WheelAngle + _train.Direction * (_train.Speed * dt / 7.5f) * (180f / MathF.PI)) % 360f;
+        float travelDist = _train.Direction > 0
+            ? (_train.PlowX - (taskbar.StartX - 18f))
+            : ((taskbar.EndX + 18f) - _train.PlowX);
+        float ramp = Math.Clamp(travelDist / 150f, 0f, 1f);
+        float ease = ramp * ramp * (3f - 2f * ramp);
+        float effectiveSpeed = _train.Speed * (0.45f + 0.55f * ease);
+        _train.PlowX += _train.Direction * effectiveSpeed * dt;
+        _train.WheelAngle = (_train.WheelAngle + _train.Direction * (effectiveSpeed * dt / 7.5f) * (180f / MathF.PI)) % 360f;
 
         // Clear all snow swept by the plow blade and throw a joyful snow spray forward!
         float minSweepX = MathF.Min(prevPlowX, _train.PlowX) - 6f;
@@ -2060,7 +2066,7 @@ public sealed class SnowSimulation
         _train.TargetHwnd = bestTaskbar.Hwnd;
         _train.Direction = dir;
         _train.TopY = bestTaskbar.TopY;
-        _train.Speed = 175f + _rng.NextSingle() * 35f;
+        _train.Speed = 135f + _rng.NextSingle() * 20f;
         _train.PlowX = dir > 0
             ? bestTaskbar.StartX - 18f
             : bestTaskbar.EndX + 18f;

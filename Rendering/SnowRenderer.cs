@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using SkiaSharp;
 using SnowDesktop.Simulation;
 
@@ -1065,11 +1065,11 @@ public sealed class SnowRenderer : IDisposable
 
         // Highlight fold on neck scarf
         _ballPaint.Color = scarfHi;
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-8.5f, -52.6f, 7.5f, -50.8f), 1.0f, 1.0f), _ballPaint);
+        canvas.DrawRoundRect(new SKRect(-8.5f, -52.6f, 7.5f, -50.8f), 1.0f, 1.0f, _ballPaint);
 
         // Scarf knot fold where tail emerges
         _ballPaint.Color = scarfKnot;
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(1.0f, -53.2f, 6.4f, -47.4f), 1.8f, 1.8f), _ballPaint);
+        canvas.DrawRoundRect(new SKRect(1.0f, -53.2f, 6.4f, -47.4f), 1.8f, 1.8f, _ballPaint);
 
         // 5. Face: 2 coal eyes (or cool shades!), curved 7-dot coal smile, round orange carrot nose.
         float eyeDx = m.LookX * 1.4f;
@@ -1085,8 +1085,8 @@ public sealed class SnowRenderer : IDisposable
             float gx = eyeDx * 0.85f;
             float gy = -63.2f + eyeDy * 0.7f;
             _ballPaint.Color = new SKColor(18, 22, 30, 250);
-            canvas.DrawRoundRect(new SKRoundRect(new SKRect(-8.4f + gx, gy - 2.4f, -0.8f + gx, gy + 2.5f), 1.4f, 1.4f), _ballPaint);
-            canvas.DrawRoundRect(new SKRoundRect(new SKRect(0.8f + gx, gy - 2.4f, 8.4f + gx, gy + 2.5f), 1.4f, 1.4f), _ballPaint);
+            canvas.DrawRoundRect(new SKRect(-8.4f + gx, gy - 2.4f, -0.8f + gx, gy + 2.5f), 1.4f, 1.4f, _ballPaint);
+            canvas.DrawRoundRect(new SKRect(0.8f + gx, gy - 2.4f, 8.4f + gx, gy + 2.5f), 1.4f, 1.4f, _ballPaint);
             _trainStrokePaint.Color = new SKColor(28, 32, 42, 245);
             _trainStrokePaint.StrokeWidth = 1.4f;
             canvas.DrawLine(-10.2f + gx, gy - 1.1f, 10.2f + gx, gy - 1.1f, _trainStrokePaint);
@@ -1382,7 +1382,7 @@ public sealed class SnowRenderer : IDisposable
 
         // 2. Rear tender / snow wagon (dark slate blue-gray with subtle vertical ribs).
         _trainFillPaint.Color = new SKColor(58, 76, 94);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-124f, -27f, -86f, -9f), 3f, 3f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-124f, -27f, -86f, -9f), 3f, 3f, _trainFillPaint);
 
         _trainFillPaint.Color = new SKColor(46, 61, 77);
         canvas.DrawRect(-117f, -25f, 3f, 14f, _trainFillPaint);
@@ -1391,18 +1391,18 @@ public sealed class SnowRenderer : IDisposable
 
         // Snow pile on rear wagon roof.
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-125f, -32.5f, -85f, -25.5f), 3.5f, 3.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-125f, -32.5f, -85f, -25.5f), 3.5f, 3.5f, _trainFillPaint);
 
         // 3. Chimney (dark charcoal with flared rim + snow cap).
         _trainFillPaint.Color = new SKColor(42, 47, 54);
         canvas.DrawRect(-30f, -42f, 9f, 13f, _trainFillPaint);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-32.5f, -45.5f, -18.5f, -41f), 2f, 2f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-32.5f, -45.5f, -18.5f, -41f), 2f, 2f, _trainFillPaint);
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-32f, -47.5f, -19f, -44.2f), 1.6f, 1.6f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-32f, -47.5f, -19f, -44.2f), 1.6f, 1.6f, _trainFillPaint);
 
         // 4. Locomotive boiler (burgundy red + 2 golden vertical bands + snow layer).
         _trainFillPaint.Color = new SKColor(156, 44, 38);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-56f, -30f, -14f, -9f), 4f, 4f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-56f, -30f, -14f, -9f), 4f, 4f, _trainFillPaint);
 
         // Golden bands on boiler.
         _trainFillPaint.Color = new SKColor(219, 169, 72);
@@ -1411,7 +1411,7 @@ public sealed class SnowRenderer : IDisposable
 
         // Snow layer on top of boiler.
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-56f, -33.5f, -19f, -28.5f), 2.5f, 2.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-56f, -33.5f, -19f, -28.5f), 2.5f, 2.5f, _trainFillPaint);
 
         // 5. Terracotta circular boiler nose & warm glowing headlight.
         _trainFillPaint.Color = new SKColor(172, 100, 76);
@@ -1444,17 +1444,17 @@ public sealed class SnowRenderer : IDisposable
 
         // Roof ledge.
         _trainFillPaint.Color = new SKColor(94, 24, 21);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-83f, -51.5f, -51f, -47f), 1.5f, 1.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-83f, -51.5f, -51f, -47f), 1.5f, 1.5f, _trainFillPaint);
 
         // Snow cap on cab roof.
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-83.5f, -56f, -50.5f, -50.5f), 2.8f, 2.8f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-83.5f, -56f, -50.5f, -50.5f), 2.8f, 2.8f, _trainFillPaint);
 
         // Glowing cab window with golden frame.
         _trainFillPaint.Color = new SKColor(220, 168, 70);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-74f, -42.5f, -60f, -28.5f), 2.5f, 2.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-74f, -42.5f, -60f, -28.5f), 2.5f, 2.5f, _trainFillPaint);
         _trainFillPaint.Color = new SKColor(255, 234, 162);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-71.8f, -40.3f, -62.2f, -30.7f), 1.5f, 1.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(-71.8f, -40.3f, -62.2f, -30.7f), 1.5f, 1.5f, _trainFillPaint);
 
         // 8. Rotating spoked wheels resting on taskbar (y = 0).
         DrawTrainWheel(canvas, -113f, -6.5f, 6.5f, wheelAngle);
@@ -1515,7 +1515,7 @@ public sealed class SnowRenderer : IDisposable
 
         // Front decorative open-gondola side panel overlapping bottom edge cleanly.
         _trainFillPaint.Color = isTreeWagon ? new SKColor(32, 86, 56) : new SKColor(138, 34, 42);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(leftX, -20.5f, rightX, -9f), 2.5f, 2.5f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(leftX, -20.5f, rightX, -9f), 2.5f, 2.5f, _trainFillPaint);
 
         // Golden trim stripe & dark steel undercarriage beam.
         _trainFillPaint.Color = new SKColor(222, 174, 72);
@@ -1542,7 +1542,7 @@ public sealed class SnowRenderer : IDisposable
         }
 
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(leftX - 1f, -21.8f, rightX + 1f, -19.4f), 1.4f, 1.4f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(leftX - 1f, -21.8f, rightX + 1f, -19.4f), 1.4f, 1.4f, _trainFillPaint);
 
         // Two rotating spoked wheels resting on taskbar (y = 0).
         DrawTrainWheel(canvas, leftX + 14f, -6.5f, 6.5f, wheelAngle);
@@ -1562,7 +1562,7 @@ public sealed class SnowRenderer : IDisposable
         _trainFillPaint.Color = new SKColor(255, 224, 128, (byte)(52 * pulse));
         canvas.DrawCircle(postX, -33.5f, 6.5f, _trainFillPaint);
         _trainFillPaint.Color = new SKColor(255, 240, 175, 245);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(postX - 2f, -35.8f, postX + 2f, -31.5f), 1f, 1f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(postX - 2f, -35.8f, postX + 2f, -31.5f), 1f, 1f, _trainFillPaint);
     }
 
     private void DrawWagonSantaAndSnegurochka(SKCanvas canvas, float cx, float floorY, float time)
@@ -1590,7 +1590,7 @@ public sealed class SnowRenderer : IDisposable
         // White fur vertical trim + collar
         _trainFillPaint.Color = new SKColor(246, 251, 255);
         canvas.DrawRect(sx - 1.5f, floorY - 23.5f, 3f, 20f, _trainFillPaint);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(sx - 5.8f, floorY - 25.0f, sx + 5.8f, floorY - 21.8f), 1.8f, 1.8f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(sx - 5.8f, floorY - 25.0f, sx + 5.8f, floorY - 21.8f), 1.8f, 1.8f, _trainFillPaint);
 
         // Sleeves & white mittens
         _trainStrokePaint.Color = new SKColor(46, 134, 208);
@@ -1623,7 +1623,7 @@ public sealed class SnowRenderer : IDisposable
         _trainStrokePaint.StrokeWidth = 1.2f;
         canvas.DrawPath(_trainPath, _trainStrokePaint);
         _trainFillPaint.Color = new SKColor(246, 251, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(sx - 5.2f, floorY - 32.8f, sx + 5.2f, floorY - 30.6f), 1.4f, 1.4f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(sx - 5.2f, floorY - 32.8f, sx + 5.2f, floorY - 30.6f), 1.4f, 1.4f, _trainFillPaint);
 
         // --- 2. Ded Moroz with magic staff (right side: x = cx + 15) ---
         float dx = cx + 15f;
@@ -1641,7 +1641,7 @@ public sealed class SnowRenderer : IDisposable
         // White fur vertical trim, collar, and golden belt sash
         _trainFillPaint.Color = new SKColor(246, 251, 255);
         canvas.DrawRect(dx - 1.8f, floorY - 26f, 3.6f, 23f, _trainFillPaint);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(dx - 7.0f, floorY - 27.5f, dx + 7.0f, floorY - 24f), 2f, 2f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(dx - 7.0f, floorY - 27.5f, dx + 7.0f, floorY - 24f), 2f, 2f, _trainFillPaint);
         _trainFillPaint.Color = new SKColor(226, 178, 66);
         canvas.DrawRect(dx - 8.2f, floorY - 14.5f, 16.4f, 2.2f, _trainFillPaint);
 
@@ -1682,7 +1682,7 @@ public sealed class SnowRenderer : IDisposable
         _trainFillPaint.Color = new SKColor(196, 32, 42);
         canvas.DrawPath(_trainPath, _trainFillPaint);
         _trainFillPaint.Color = new SKColor(248, 252, 255);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(dx - 6.2f, floorY - 36.2f, dx + 6.2f, floorY - 33.2f), 2f, 2f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(dx - 6.2f, floorY - 36.2f, dx + 6.2f, floorY - 33.2f), 2f, 2f, _trainFillPaint);
 
         // Magic crystal staff (posoh) held slightly forward
         float staffBaseX = dx + 11.2f;
@@ -1794,7 +1794,7 @@ public sealed class SnowRenderer : IDisposable
         float x0 = centerX - width * 0.5f;
         float y0 = bottomY - height;
         _trainFillPaint.Color = boxColor;
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(x0, y0, x0 + width, bottomY), 1.3f, 1.3f), _trainFillPaint);
+        canvas.DrawRoundRect(new SKRect(x0, y0, x0 + width, bottomY), 1.3f, 1.3f, _trainFillPaint);
 
         // Cross ribbons
         _trainFillPaint.Color = ribbonColor;
@@ -2017,7 +2017,7 @@ public sealed class SnowRenderer : IDisposable
 
         // Socket (цоколь)
         _garlandBulbPaint.Color = new SKColor(20, 36, 24);
-        canvas.DrawRoundRect(new SKRoundRect(new SKRect(-1.35f, 0f, 1.35f, 2.4f), 0.5f, 0.5f), _garlandBulbPaint);
+        canvas.DrawRoundRect(new SKRect(-1.35f, 0f, 1.35f, 2.4f), 0.5f, 0.5f, _garlandBulbPaint);
         _garlandBulbPaint.Color = new SKColor(175, 145, 68, 220);
         canvas.DrawRect(-1.15f, 1.7f, 2.3f, 0.65f, _garlandBulbPaint);
 

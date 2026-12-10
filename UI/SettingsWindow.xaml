@@ -274,6 +274,14 @@
 
                 <TextBlock Text="F9 — игра одной ЛКМ без клавиш. Двойной клик по снеговику — сменить наряд, ПКМ по снеговику — убрать."
                            Foreground="#8AA4C8" FontSize="11.5" TextWrapping="Wrap"/>
+
+                <Border Height="1" Background="#1D2D44" Margin="0,12,0,10"/>
+
+                <!-- Per-Monitor Refresh Rate -->
+                <TextBlock Text="МОНИТОРЫ И ЧАСТОТА КАДРОВ (FPS)" Style="{StaticResource SectionTitleStyle}"/>
+                <StackPanel x:Name="MonitorsPanel" Margin="0,0,0,4"/>
+                <TextBlock Text="«Авто» подстраивает плавность под герцовку каждого экрана. При желании можно снизить частоту для экономии CPU."
+                           Foreground="#8AA4C8" FontSize="11.5" TextWrapping="Wrap"/>
             </StackPanel>
         </ScrollViewer>
 

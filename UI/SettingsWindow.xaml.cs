@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using SnowDesktop.Models;
+using SnowDesktop.Native;
 using SnowDesktop.Overlay;
 using SnowDesktop.Services;
 
@@ -80,8 +82,105 @@ public partial class SettingsWindow : Window
         ModCtrlRadio.IsChecked = _settings.SnowballModifier == "Ctrl";
 
         UpdateLabels();
+        PopulateMonitorsList();
         UpdatePresetHighlight();
         _isLoading = false;
+    }
+
+    private sealed record RefreshRateOption(int Hz, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    private void PopulateMonitorsList()
+    {
+        MonitorsPanel.Children.Clear();
+        System.Windows.Forms.Screen[] screens = System.Windows.Forms.Screen.AllScreens;
+        int[] standardSteps = [30, 45, 60, 75, 90, 120, 144, 165, 180, 240];
+
+        for (int i = 0; i < screens.Length; i++)
+        {
+            System.Windows.Forms.Screen screen = screens[i];
+            int hardwareHz = Win32.GetMonitorRefreshRate(screen.DeviceName);
+            int savedHz = _settings.MonitorRefreshRates.TryGetValue(screen.DeviceName, out int val) && val > 0
+                ? val
+                : 0;
+
+            var row = new Grid { Margin = new Thickness(0, 3, 0, 5) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            string primaryTag = screen.Primary ? " • Основной" : "";
+            var label = new TextBlock
+            {
+                Text = $"Монитор {i + 1}: {screen.Bounds.Width}×{screen.Bounds.Height} ({hardwareHz} Гц{primaryTag})",
+                Foreground = new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#DCE9FA")),
+                FontSize = 12.5,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 12, 0)
+            };
+            Grid.SetColumn(label, 0);
+
+            var options = new List<RefreshRateOption>
+            {
+                new(0, $"Авто ({hardwareHz} Гц)")
+            };
+
+            int maxOptionHz = Math.Max(hardwareHz, savedHz);
+            foreach (int hz in standardSteps)
+            {
+                if (hz <= maxOptionHz)
+                {
+                    options.Add(new RefreshRateOption(hz, $"{hz} Гц"));
+                }
+            }
+
+            if (hardwareHz >= 30 && Array.IndexOf(standardSteps, hardwareHz) < 0)
+            {
+                options.Add(new RefreshRateOption(hardwareHz, $"{hardwareHz} Гц"));
+            }
+            if (savedHz >= 30 && !options.Any(o => o.Hz == savedHz))
+            {
+                options.Add(new RefreshRateOption(savedHz, $"{savedHz} Гц"));
+            }
+
+            options = [options[0], .. options.Skip(1).OrderBy(o => o.Hz)];
+
+            var combo = new System.Windows.Controls.ComboBox
+            {
+                Width = 155,
+                FontSize = 12.5,
+                VerticalAlignment = VerticalAlignment.Center,
+                ItemsSource = options,
+                SelectedItem = options.FirstOrDefault(o => o.Hz == savedHz) ?? options[0],
+                Tag = screen.DeviceName
+            };
+            combo.SelectionChanged += OnMonitorRefreshRateChanged;
+            Grid.SetColumn(combo, 1);
+
+            row.Children.Add(label);
+            row.Children.Add(combo);
+            MonitorsPanel.Children.Add(row);
+        }
+    }
+
+    private void OnMonitorRefreshRateChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoading)
+            return;
+
+        if (sender is System.Windows.Controls.ComboBox combo &&
+            combo.Tag is string deviceName &&
+            combo.SelectedItem is RefreshRateOption option)
+        {
+            if (option.Hz <= 0)
+                _settings.MonitorRefreshRates.Remove(deviceName);
+            else
+                _settings.MonitorRefreshRates[deviceName] = option.Hz;
+
+            _settings.Clamp();
+            _settings.Save();
+        }
     }
 
     private void UpdateLabels()

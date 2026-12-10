@@ -36,6 +36,7 @@ public sealed class SnowSettings
     public double SoundVolume { get; set; } = 0.55;
     public string SnowballModifier { get; set; } = "Alt";
     public bool IsPaused { get; set; } = false;
+    public Dictionary<string, int> MonitorRefreshRates { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public event Action? Changed;
 
@@ -253,6 +254,7 @@ public sealed class SnowSettings
         SoundEnabled = defaults.SoundEnabled;
         SoundVolume = defaults.SoundVolume;
         SnowballModifier = defaults.SnowballModifier;
+        MonitorRefreshRates.Clear();
     }
 
     public void Clamp()
@@ -269,5 +271,12 @@ public sealed class SnowSettings
         SoundVolume = Math.Clamp(SoundVolume, 0.0, 1.0);
         if (SnowballModifier is not ("Alt" or "Shift" or "Ctrl"))
             SnowballModifier = "Alt";
+
+        MonitorRefreshRates ??= new(StringComparer.OrdinalIgnoreCase);
+        foreach (string key in MonitorRefreshRates.Keys.ToList())
+        {
+            int hz = MonitorRefreshRates[key];
+            MonitorRefreshRates[key] = hz <= 0 ? 0 : Math.Clamp(hz, 30, 360);
+        }
     }
 }
